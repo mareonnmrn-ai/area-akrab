@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Cek Area Akrab</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#13203a;--muted:#5d6b86;--line:#d9e0ee;--accent:#1d4ed8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1424;--card:#162036;--text:#e8eefc;--muted:#9fb0d0;--line:#26334f;--accent:#7aa2ff}}
+:root[data-theme="dark"]{--bg:#0d1424;--card:#162036;--text:#e8eefc;--muted:#9fb0d0;--line:#26334f;--accent:#7aa2ff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4}
+main{max-width:520px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+input{width:100%;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:16px;outline:none}
+input:focus{border-color:var(--accent)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.n{font-weight:600}
+.p{color:var(--muted);font-size:13px}
+.badge{background:var(--accent);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+:root[data-theme="dark"] .badge{color:#0d1424}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .badge{color:#0d1424}}
+.empty{color:var(--muted);text-align:center;margin-top:24px;font-size:14px}
+.foot{color:var(--muted);font-size:13px;margin-top:28px;text-align:center}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Cek Area Akrab</h1>
+<p class="sub">Cari kabupaten atau kota untuk melihat area paket XL Akrab.</p>
+<input id="q" type="search" placeholder="Cari Kabupaten/Kota" autocomplete="off" autocapitalize="words">
+<div id="res"></div>
+<p class="foot">Pembuat: <a href="https://t.me/mareonn" target="_blank" rel="noopener">@mareonn</a></p>
+</main>
+<script>
+var RAW=[
+["Banten",2,"Kota Tangerang Selatan, Kota Tangerang, Kab. Tangerang, Kab. Pandeglang, Kab. Lebak, Kab. Serang, Kota Serang, Kota Cilegon"],
+["DI Yogyakarta",1,"Kab. Kulon Progo, Kota Yogyakarta, Kab. Sleman, Kab. Bantul, Kab. Gunungkidul"],
+["DKI Jakarta",2,"Kota Jakarta Pusat, Kota Jakarta Selatan, Kota Jakarta Barat, Kota Jakarta Timur, Kota Jakarta Utara"],
+["DKI Jakarta",3,"Kab. Kepulauan Seribu"],
+["Jawa Barat",1,"Kab. Bandung, Kab. Kuningan, Kab. Purwakarta, Kota Bandung"],
+["Jawa Barat",2,"Kab. Bandung Barat, Kota Cimahi, Kab. Cirebon, Kota Cirebon, Kab. Indramayu, Kab. Subang, Kab. Cianjur, Kab. Pangandaran, Kab. Karawang, Kota Sukabumi, Kab. Sukabumi"],
+["Jawa Barat",3,"Kab. Bogor, Kota Bogor, Kota Depok, Kota Bekasi, Kota Banjar, Kab. Ciamis, Kota Tasikmalaya, Kab. Majalengka, Kab. Sumedang, Kab. Bekasi, Kab. Tasikmalaya, Kab. Garut"],
+["Jawa Tengah",2,"Kab. Tegal, Kota Surakarta, Kota Tegal, Kab. Brebes, Kab. Kebumen, Kab. Pemalang, Kota Semarang"],
+["Jawa Tengah",3,"Kab. Boyolali, Kota Salatiga, Kab. Semarang, Kab. Cilacap, Kab. Grobogan, Kab. Kendal, Kab. Rembang"],
+["Jawa Tengah",4,"Kota Pekalongan, Kab. Pekalongan, Kab. Batang, Kab. Purbalingga, Kab. Kudus, Kab. Sukoharjo, Kab. Klaten, Kota Magelang, Kab. Banyumas, Kab. Magelang, Kab. Temanggung, Kab. Sragen, Kab. Banjarnegara, Kab. Karanganyar, Kab. Wonosobo, Kab. Jepara, Kab. Demak, Kab. Purworejo, Kab. Blora, Kab. Wonogiri, Kab. Pati"],
+["Jawa Timur",2,"Kota Probolinggo, Kab. Bangkalan, Kab. Sidoarjo, Kab. Banyuwangi, Kota Surabaya, Kab. Sampang, Kab. Pamekasan, Kab. Sumenep, Kab. Pacitan"],
+["Jawa Timur",3,"Kab. Lumajang, Kab. Probolinggo"],
+["Jawa Timur",4,"Kab. Jombang, Kota Blitar, Kab. Blitar, Kota Kediri, Kab. Lamongan, Kab. Kediri, Kab. Ngawi, Kab. Mojokerto, Kota Mojokerto, Kab. Magetan, Kab. Gresik, Kab. Tulungagung, Kab. Nganjuk, Kab. Pasuruan, Kota Pasuruan, Kab. Bojonegoro, Kab. Madiun, Kab. Bondowoso, Kab. Tuban, Kota Madiun, Kab. Situbondo, Kab. Jember, Kota Malang, Kab. Malang, Kab. Ponorogo, Kota Batu, Kab. Trenggalek"],
+["Bengkulu",3,"Kab. Seluma"],
+["Bengkulu",4,"Kab. Bengkulu Selatan, Kab. Kaur, Kab. Lebong, Kab. Rejang Lebong, Kab. Bengkulu Tengah, Kota Bengkulu, Kab. Bengkulu Utara, Kab. Kepahiang, Kab. Muko Muko"],
+["Jambi",3,"Kab. Batanghari, Kota Jambi, Kab. Tanjung Jabung Barat, Kab. Muaro Jambi, Kab. Sarolangun"],
+["Jambi",4,"Kab. Tanjung Jabung Timur, Kab. Kerinci, Kab. Bungo, Kab. Tebo, Kab. Merangin, Kota Sungai Penuh"],
+["Kepulauan Bangka Belitung",2,"Kab. Bangka Selatan, Kota Pangkal Pinang, Kab. Belitung, Kab. Belitung Timur"],
+["Kepulauan Bangka Belitung",3,"Kab. Bangka, Kab. Bangka Tengah, Kab. Bangka Barat"],
+["Kepulauan Riau",2,"Kota Batam"],
+["Kepulauan Riau",3,"Kab. Karimun, Kab. Bintan, Kota Tanjung Pinang"],
+["Kepulauan Riau",4,"Kab. Lingga, Kab. Kepulauan Anambas, Kab. Natuna"],
+["Lampung",3,"Kab. Lampung Tengah, Kab. Pringsewu, Kota Metro, Kab. Pesawaran, Kab. Lampung Selatan, Kota Bandar Lampung"],
+["Lampung",4,"Kab. Lampung Barat, Kab. Lampung Timur, Kab. Tulang Bawang Barat, Kab. Way Kanan, Kab. Tulang Bawang, Kab. Tanggamus, Kab. Pesisir Barat, Kab. Lampung Utara, Kab. Mesuji"],
+["Nanggroe Aceh Darussalam",2,"Kab. Aceh Barat Daya, Kab. Aceh Besar, Kota Sabang, Kab. Gayo Lues"],
+["Nanggroe Aceh Darussalam",3,"Kab. Aceh Jaya, Kab. Aceh Selatan, Kab. Aceh Tenggara, Kab. Nagan Raya, Kota Banda Aceh"],
+["Nanggroe Aceh Darussalam",4,"Kab. Aceh Barat, Kab. Aceh Singkil, Kab. Aceh Tamiang, Kab. Aceh Tengah, Kota Subulussalam, Kab. Bener Meriah, Kab. Aceh Utara, Kota Lhokseumawe, Kab. Pidie, Kab. Aceh Timur, Kab. Simeulue, Kota Langsa, Kab. Bireuen, Kab. Pidie Jaya"],
+["Riau",2,"Kota Pekanbaru"],
+["Riau",3,"Kab. Kuantan Singingi, Kab. Pelalawan, Kab. Kampar, Kab. Siak, Kota Dumai, Kab. Rokan Hilir, Kab. Indragiri Hulu, Kab. Kepulauan Meranti, Kab. Bengkalis"],
+["Riau",4,"Kab. Rokan Hulu, Kab. Indragiri Hilir"],
+["Sumatera Barat",2,"Kab. Kepulauan Mentawai"],
+["Sumatera Barat",3,"Kota Payakumbuh, Kota Padang Panjang, Kab. Sijunjung, Kab. Padang Pariaman, Kota Padang, Kab. Solok Selatan"],
+["Sumatera Barat",4,"Kab. Pasaman Barat, Kab. Pasaman, Kab. Lima Puluh Kota, Kab. Tanah Datar, Kab. Dharmasraya, Kota Solok, Kab. Agam, Kab. Solok, Kota Bukittinggi, Kota Pariaman, Kota Sawahlunto, Kab. Pesisir Selatan"],
+["Sumatera Selatan",3,"Kab. Ogan Komering Ilir, Kab. Penukal Abab Lematang Ilir, Kab. Banyuasin, Kota Palembang, Kab. Ogan Ilir"],
+["Sumatera Selatan",4,"Kab. Ogan Komering Ulu Timur, Kab. Ogan Komering Ulu Selatan, Kab. Ogan Komering Ulu, Kab. Musi Rawas, Kab. Musi Rawas Utara, Kab. Empat Lawang, Kota Pagar Alam, Kota Lubuk Linggau, Kab. Musi Banyuasin, Kab. Muara Enim, Kab. Lahat, Kota Prabumulih"],
+["Sumatera Utara",2,"Kab. Karo, Kota Medan, Kab. Dairi"],
+["Sumatera Utara",3,"Kota Binjai, Kota Tebing Tinggi, Kab. Serdang Bedagai, Kab. Langkat, Kab. Deli Serdang, Kab. Batu Bara, Kota Tanjung Balai, Kab. Asahan, Kota Gunungsitoli, Kab. Nias Barat, Kab. Nias Selatan, Kab. Nias Utara"],
+["Sumatera Utara",4,"Kab. Pakpak Bharat, Kab. Mandailing Natal, Kab. Padang Lawas, Kab. Labuhanbatu Utara, Kota Padangsidimpuan, Kab. Tapanuli Selatan, Kab. Labuhanbatu Selatan, Kab. Labuhanbatu, Kab. Tapanuli Utara, Kab. Padang Lawas Utara, Kab. Humbang Hasundutan, Kab. Simalungun, Kab. Toba Samosir, Kota Pematangsiantar, Kab. Tapanuli Tengah, Kab. Samosir, Kota Sibolga, Kab. Nias"],
+["Kalimantan Barat",4,"Kab. Sekadau, Kab. Kapuas Hulu, Kab. Sintang, Kab. Bengkayang, Kab. Melawi, Kab. Sambas, Kab. Sanggau, Kab. Kubu Raya, Kota Pontianak, Kab. Kayong Utara, Kab. Landak, Kab. Mempawah, Kota Singkawang, Kab. Ketapang"],
+["Kalimantan Selatan",2,"Kab. Hulu Sungai Tengah, Kab. Tapin, Kab. Hulu Sungai Utara, Kab. Tabalong, Kota Banjarmasin, Kab. Banjar, Kab. Tanah Bumbu, Kota Banjarbaru, Kab. Hulu Sungai Selatan"],
+["Kalimantan Selatan",3,"Kab. Balangan, Kab. Barito Kuala, Kab. Tanah Laut, Kab. Kotabaru"],
+["Kalimantan Tengah",3,"Kab. Kapuas, Kab. Pulang Pisau, Kota Palangkaraya"],
+["Kalimantan Tengah",4,"Kab. Seruyan, Kab. Kotawaringin Barat, Kab. Katingan, Kab. Kotawaringin Timur, Kab. Sukamara, Kab. Lamandau, Kab. Murung Raya, Kab. Barito Timur, Kab. Barito Utara, Kab. Barito Selatan, Kab. Gunung Mas"],
+["Kalimantan Timur",4,"Kab. Penajam Paser Utara, Kota Balikpapan, Kab. Paser, Kab. Kutai Kartanegara, Kota Samarinda, Kota Bontang, Kab. Berau, Kab. Kutai Timur, Kab. Kutai Barat, Kab. Mahakam Ulu"],
+["Kalimantan Utara",4,"Kab. Tana Tidung, Kab. Malinau, Kab. Bulungan, Kota Tarakan, Kab. Nunukan"],
+["Gorontalo",4,"Kab. Pahuwato, Kab. Boalemo, Kab. Gorontalo, Kota Gorontalo, Kab. Gorontalo Utara, Kab. Bone Bolango"],
+["Sulawesi Barat",2,"Kab. Mamuju Tengah"],
+["Sulawesi Barat",3,"Kab. Majene, Kab. Polewali Mandar, Kab. Mamuju Utara"],
+["Sulawesi Barat",4,"Kab. Mamuju, Kab. Mamasa"],
+["Sulawesi Selatan",2,"Kab. Barru, Kota Pare Pare, Kab. Pinrang"],
+["Sulawesi Selatan",3,"Kab. Sinjai, Kab. Enrekang, Kab. Sidenreng Rappang, Kab. Luwu Timur, Kab. Soppeng, Kab. Tana Toraja"],
+["Sulawesi Selatan",4,"Kab. Kepulauan Selayar, Kab. Takalar, Kab. Jeneponto, Kab. Bulukumba, Kab. Pangkajene Kepulauan, Kota Makassar, Kab. Gowa, Kab. Maros, Kab. Bone, Kab. Wajo, Kab. Luwu, Kab. Luwu Utara, Kota Palopo, Kab. Toraja Utara"],
+["Sulawesi Tengah",3,"Kab. Banggai Kepulauan, Kab. Banggai Laut, Kota Palu, Kab. Toli Toli, Kab. Tojo Una Una, Kab. Morowali, Kab. Morowali Utara"],
+["Sulawesi Tengah",4,"Kab. Banggai, Kab. Parigi Moutong, Kab. Donggala, Kab. Sigi, Kab. Poso, Kab. Buol"],
+["Sulawesi Tenggara",2,"Kab. Konawe Kepulauan, Kab. Konawe Utara, Kab. Buton Utara, Kab. Wakatobi"],
+["Sulawesi Tenggara",3,"Kota Bau Bau, Kab. Muna, Kab. Buton Selatan, Kab. Buton Tengah, Kab. Muna Barat"],
+["Sulawesi Tenggara",4,"Kab. Kolaka, Kab. Kolaka Utara, Kab. Konawe, Kab. Konawe Selatan, Kota Kendari, Kab. Kolaka Timur, Kab. Buton, Kab. Bombana"],
+["Sulawesi Utara",4,"Kab. Bolaang Mongondow, Kab. Bolaang Mongondow Selatan, Kota Kotamobagu, Kab. Minahasa Selatan, Kab. Bolaang Mongondow Timur, Kab. Minahasa Tenggara, Kab. Bolaang Mongondow Utara, Kota Tomohon, Kab. Minahasa, Kota Manado, Kab. Minahasa Utara, Kota Bitung, Kab. Kepulauan Sangihe, Kab. Kepulauan Talaud, Kab. Siau Tagulandang Biaro"],
+["Bali",1,"Kab. Jembrana, Kab. Buleleng"],
+["Bali",2,"Kab. Badung, Kab. Karangasem, Kab. Tabanan, Kab. Bangli, Kab. Gianyar, Kab. Klungkung, Kota Denpasar"],
+["Nusa Tenggara Barat",2,"Kab. Lombok Barat, Kab. Lombok Timur, Kota Mataram, Kab. Lombok Tengah, Kab. Lombok Utara, Kab. Sumbawa Barat, Kab. Sumbawa, Kota Bima, Kab. Dompu"],
+["Nusa Tenggara Barat",4,"Kab. Bima"],
+["Nusa Tenggara Timur",4,"Kab. Alor, Kota Kupang, Kab. Kupang, Kab. Malaka, Kab. Manggarai Barat, Kab. Timor Tengah Selatan, Kab. Belu, Kab. Sikka, Kab. Timor Tengah Utara, Kab. Lembata, Kab. Manggarai Timur, Kab. Ende, Kab. Sumba Barat Daya, Kab. Rote Ndao, Kab. Nagekeo, Kab. Flores Timur, Kab. Ngada, Kab. Sumba Tengah, Kab. Manggarai, Kab. Sumba Barat, Kab. Sumba Timur, Kab. Sabu Raijua"],
+["Maluku",1,"Kab. Maluku Tenggara Barat, Kab. Kepulauan Aru, Kota Tual, Kab. Seram Bagian Barat, Kab. Maluku Tengah, Kab. Seram Bagian Timur, Kota Ambon, Kab. Maluku Tenggara, Kab. Maluku Barat Daya, Kab. Buru Selatan, Kab. Buru"],
+["Maluku Utara",2,"Kab. Halmahera Barat, Kab. Halmahera Utara, Kab. Kepulauan Sula, Kab. Halmahera Timur, Kab. Pulau Taliabu, Kab. Halmahera Selatan, Kota Tidore Kepulauan, Kota Ternate, Kab. Halmahera Tengah, Kab. Pulau Morotai"],
+["Papua",1,"Kab. Asmat, Kab. Jayapura, Kab. Mimika, Kab. Keerom, Kab. Biak Numfor, Kota Jayapura, Kab. Kepulauan Yapen, Kab. Boven Digoel, Kab. Merauke, Kab. Deiyai, Kab. Dogiyai, Kab. Intan Jaya, Kab. Jayawijaya, Kab. Lanny Jaya, Kab. Mamberamo Raya, Kab. Mamberamo Tengah, Kab. Mappi, Kab. Nabire, Kab. Nduga, Kab. Paniai, Kab. Pegunungan Bintang, Kab. Puncak, Kab. Puncak Jaya, Kab. Sarmi, Kab. Supiori, Kab. Tolikara, Kab. Waropen, Kab. Yahukimo, Kab. Yalimo"],
+["Papua Barat",1,"Kab. Teluk Bintuni, Kab. Sorong Selatan, Kab. Sorong, Kab. Teluk Wondama, Kota Sorong, Kab. Manokwari, Kab. Fak Fak, Kab. Kaimana, Kab. Manokwari Selatan, Kab. Maybrat, Kab. Pegunungan Arfak, Kab. Raja Ampat, Kab. Tambrauw"]
+];
+var DB=[];
+RAW.forEach(function(r){r[2].split(", ").forEach(function(n){DB.push({n:n,p:r[0],a:r[1],k:n.toLowerCase()})})});
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var q=document.getElementById("q"),res=document.getElementById("res");
+q.addEventListener("input",function(){
+var t=q.value.trim().toLowerCase();
+if(!t){res.innerHTML="";return}
+var m=DB.filter(function(d){return d.k.indexOf(t)>-1}).slice(0,60);
+if(!m.length){res.innerHTML='<div class="empty">Kabupaten/kota tidak ditemukan.</div>';return}
+res.innerHTML=m.map(function(d){return '<div class="item"><div><div class="n">'+esc(d.n)+'</div><div class="p">'+esc(d.p)+'</div></div><div class="badge">Area '+d.a+'</div></div>'}).join("");
+});
+if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+</script>
+</body>
+</html>
